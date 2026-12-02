@@ -43,6 +43,9 @@ Currently supported:
 - MiniFab: an implementation of the Intel five-machine, six-step benchmark introduced in
   James C. Spier and Karl G. Kempf,
   ["Simulation of emergent behavior in manufacturing systems"](https://ieeexplore.ieee.org/document/484347).
+- SMT2020LVHM: an implementation of the low-volume, high-mix benchmark described by
+  Denny Kopp, Michael Hassoun, Adar Kalir, and Lars Mönch in
+  ["SMT2020—A Semiconductor Manufacturing Testbed"](https://ieeexplore.ieee.org/document/9115710).
 
 ## Installation and Usage
 
@@ -134,8 +137,7 @@ Run fabsim in Docker when you want to use predefined dispatch rules and optional
 a mounted host path. This mode is intended as a convenience option for data generation and baseline runs;
 use the JPype flow above when dispatch decisions should come from external Python logic.
 
-The Docker launcher requires selecting a fab implementation with `--fab`; `minifab` is currently the only
-available implementation.
+The Docker launcher requires selecting a fab implementation with `--fab`.
 
 ```bash
 docker run --rm \
@@ -168,7 +170,7 @@ docker run --rm \
 
 Required arguments:
 
-- `--fab minifab`
+- `--fab minifab|smt2020lvhm`
 - `--simulation-time <hours>`
 - `--seed <long>`
 - `--dispatch-rule random|fifo|edd|srpt|cr`
