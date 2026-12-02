@@ -27,6 +27,7 @@ import de.terministic.fabsim.metamodel.components.equipment.breakdown.SimTimeBas
 import de.terministic.fabsim.metamodel.components.equipment.maintenance.ItemCountBasedMaintenance;
 import de.terministic.fabsim.metamodel.components.equipment.maintenance.ProcessTimeBasedMaintenance;
 import de.terministic.fabsim.metamodel.components.equipment.maintenance.SimTimeBasedMaintenance;
+import de.terministic.fabsim.metamodel.components.equipment.maintenance.WaferCountBasedMaintenance;
 import de.terministic.fabsim.metamodel.components.equipment.setup.AbstractSetupStrategy;
 import de.terministic.fabsim.metamodel.components.equipment.setup.AllAllowedSetupStrategy;
 import de.terministic.fabsim.metamodel.components.equipment.setup.BasicConditionBasedSetupStrategy;
@@ -97,6 +98,15 @@ public class SimComponentFactory {
 		toolGroup.addMaintenance(maint);
 		this.model.addMaintenance(maint);
 		return maint;
+	}
+
+	public WaferCountBasedMaintenance createWaferCountBasedMaintenanceAndAddToToolGroup(final String name,
+			final IValue duration, final int waferInterval, final AbstractHomogeneousResourceGroup toolGroup) {
+		final WaferCountBasedMaintenance maintenance = new WaferCountBasedMaintenance(model, name, duration,
+				waferInterval);
+		toolGroup.addMaintenance(maintenance);
+		this.model.addMaintenance(maintenance);
+		return maintenance;
 	}
 
 	public ISetupChangeCondition createMinItemsInQueueSetupChangeConditionAndAddToSetupStrategy(final SetupState state,
