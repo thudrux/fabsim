@@ -50,7 +50,7 @@ fabsim supports two common execution modes:
 
 - [JPype](https://jpype.readthedocs.io/en/latest/) execution from Python, useful when dispatch decisions should come from an external Python policy,
   such as a reinforcement-learning agent or a custom heuristic.
-- Docker execution with predefined local dispatch rules (`random`, `fifo`), useful as a convenience option
+- Docker execution with predefined local dispatch rules (`random`, `fifo`, `edd`, `srpt`, `cr`), useful as a convenience option
   for baseline simulations and dispatch-log data generation.
 
 ### Build the jar and run via JPype
@@ -171,7 +171,7 @@ Required arguments:
 - `--fab minifab`
 - `--simulation-time <hours>`
 - `--seed <long>`
-- `--dispatch-rule random|fifo`
+- `--dispatch-rule random|fifo|edd|srpt|cr`
 
 Optional arguments:
 

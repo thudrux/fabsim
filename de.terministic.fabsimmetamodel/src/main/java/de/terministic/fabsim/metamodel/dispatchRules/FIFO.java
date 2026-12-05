@@ -7,21 +7,52 @@ import java.util.Comparator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import de.terministic.fabsim.core.IModel;
+import de.terministic.fabsim.core.SimulationEngine;
 import de.terministic.fabsim.metamodel.AbstractFlowItem;
 import de.terministic.fabsim.metamodel.components.Batch;
 import de.terministic.fabsim.metamodel.components.Lot;
+import de.terministic.fabsim.metamodel.components.equipment.AbstractTool;
+import de.terministic.fabsim.metamodel.components.equipment.AbstractToolGroup;
 import de.terministic.fabsim.metamodel.components.equipment.BatchDetails;
 import de.terministic.fabsim.metamodel.components.equipment.queuecentriccontroller.FifoBatchFlowItemQueue;
 import de.terministic.fabsim.metamodel.components.equipment.queuecentriccontroller.FifoFlowItemQueue;
 import de.terministic.fabsim.metamodel.components.equipment.queuecentriccontroller.IFlowItemQueue;
+import de.terministic.fabsim.metamodel.externaldispatch.snapshots.SnapshotCalculations;
 
 public class FIFO extends AbstractDispatchRule {
 	protected Logger logger = LoggerFactory.getILoggerFactory().getLogger(this.getClass().getName());
 
 	public FIFO() {
-		super("FIFO");
+		this("FIFO");
 	}
 
+	protected FIFO(final String name) {
+		super(name);
+	}
+
+	@Override
+	public AbstractFlowItem getBestItem(final ArrayList<AbstractFlowItem> items, final AbstractToolGroup toolGroup,
+			final AbstractTool tool) {
+		if (items == null || items.isEmpty()) {
+			return null;
+		}
+		final IModel model = toolGroup == null ? items.get(0).getModel() : toolGroup.getFabModel();
+		final SimulationEngine engine = model.getSimulationEngine();
+		final long time = engine == null ? 0L : engine.getTime();
+		return Collections.min(items, candidateOrder(time));
+	}
+
+	/**
+	 * Orders candidates for a dispatch decision. Batch formation still calls
+	 * {@link #sortWithDispatchRule(ArrayList)} to order lots by arrival.
+	 */
+	protected Comparator<AbstractFlowItem> candidateOrder(final long time) {
+		return Comparator.comparingLong((AbstractFlowItem item) ->
+				SnapshotCalculations.calculateTimeSinceArrival(item, time)).reversed();
+	}
+
+	/** Selects by arrival timestamp for callers using FIFO outside a dispatch request. */
 	@Override
 	public AbstractFlowItem getBestItem(final ArrayList<AbstractFlowItem> items) {
 		final ArrayList<AbstractFlowItem> l = sortWithDispatchRule(items);

@@ -9,11 +9,16 @@ import java.util.Locale;
 
 import de.terministic.fabsim.benchmarks.implementations.MiniFab;
 import de.terministic.fabsim.metamodel.dispatchrules.AbstractDispatchRule;
+import de.terministic.fabsim.metamodel.dispatchrules.CR;
+import de.terministic.fabsim.metamodel.dispatchrules.EDD;
 import de.terministic.fabsim.metamodel.dispatchrules.FIFO;
 import de.terministic.fabsim.metamodel.dispatchrules.Random;
+import de.terministic.fabsim.metamodel.dispatchrules.SRPT;
 import de.terministic.fabsim.metamodel.externaldispatch.LocalLogWriter;
 
 public final class BenchmarkFabApp {
+
+	private static final String DISPATCH_RULE_NAMES = "random|fifo|edd|srpt|cr";
 
 	private static final List<FabImplementation> FAB_IMPLEMENTATIONS = Arrays.asList(
 			new FabImplementation("minifab", MiniFab::new));
@@ -105,16 +110,23 @@ public final class BenchmarkFabApp {
 
 	private AbstractDispatchRule createLocalDispatchRule(final String dispatchRuleName) {
 		if (dispatchRuleName == null || dispatchRuleName.trim().isEmpty()) {
-			throw new IllegalArgumentException("--dispatch-rule random|fifo is required");
+			throw new IllegalArgumentException("--dispatch-rule " + DISPATCH_RULE_NAMES + " is required");
 		}
 		final String normalizedDispatchRuleName = dispatchRuleName.trim().toLowerCase(Locale.ROOT);
-		if ("random".equals(normalizedDispatchRuleName)) {
+		switch (normalizedDispatchRuleName) {
+		case "random":
 			return new Random();
-		}
-		if ("fifo".equals(normalizedDispatchRuleName)) {
+		case "fifo":
 			return new FIFO();
+		case "edd":
+			return new EDD();
+		case "srpt":
+			return new SRPT();
+		case "cr":
+			return new CR();
+		default:
+			throw new IllegalArgumentException("Unsupported local dispatch rule: " + dispatchRuleName);
 		}
-		throw new IllegalArgumentException("Unsupported local dispatch rule: " + dispatchRuleName);
 	}
 
 	private CliConfig parseArguments(final String[] args) {
@@ -179,7 +191,7 @@ public final class BenchmarkFabApp {
 			throw new IllegalArgumentException("--seed requires a value");
 		}
 		if (config.dispatchRuleName == null) {
-			throw new IllegalArgumentException("--dispatch-rule random|fifo is required");
+			throw new IllegalArgumentException("--dispatch-rule " + DISPATCH_RULE_NAMES + " is required");
 		}
 	}
 
@@ -256,6 +268,7 @@ public final class BenchmarkFabApp {
 		System.out.println("Usage:");
 		System.out.println(
 				"  java -jar <benchmarks-jar> --fab " + supportedFabNames
-						+ " --simulation-time <hours> [--warmup-time <hours>] --seed <long> --dispatch-rule random|fifo [--log-file <path>]");
+						+ " --simulation-time <hours> [--warmup-time <hours>] --seed <long> --dispatch-rule "
+						+ DISPATCH_RULE_NAMES + " [--log-file <path>]");
 	}
 }

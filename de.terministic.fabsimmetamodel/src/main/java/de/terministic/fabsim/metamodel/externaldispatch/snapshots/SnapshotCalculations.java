@@ -13,7 +13,7 @@ import de.terministic.fabsim.metamodel.components.equipment.AbstractTool;
 import de.terministic.fabsim.metamodel.components.equipment.SetupState;
 import de.terministic.fabsim.metamodel.components.equipment.ToolGroup;
 
-final class SnapshotCalculations {
+public final class SnapshotCalculations {
 
 	private SnapshotCalculations() {
 	}
@@ -29,7 +29,7 @@ final class SnapshotCalculations {
 		return Math.max(0L, item.getRecipe().get(currentStepNumber).getAvgDuration());
 	}
 
-	static long calculateRemainingProcessingTime(final AbstractFlowItem item) {
+	public static long calculateRemainingProcessingTime(final AbstractFlowItem item) {
 		if (item == null) {
 			return 0L;
 		}
@@ -188,7 +188,7 @@ final class SnapshotCalculations {
 		return item.getRecipe().getName();
 	}
 
-	static long calculateTimeSinceArrival(final AbstractFlowItem item, final long currentTime) {
+	public static long calculateTimeSinceArrival(final AbstractFlowItem item, final long currentTime) {
 		if (item == null) {
 			return 0L;
 		}
@@ -231,7 +231,7 @@ final class SnapshotCalculations {
 		return Integer.MAX_VALUE;
 	}
 
-	static long calculateLateness(final AbstractFlowItem item, final long currentTime) {
+	public static long calculateLateness(final AbstractFlowItem item, final long currentTime) {
 		if (item instanceof Lot) {
 			return currentTime - ((Lot) item).getDueDate();
 		}
