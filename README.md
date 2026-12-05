@@ -161,7 +161,7 @@ docker run --rm \
   --warmup-time 24 \
   --seed 123 \
   --dispatch-rule fifo \
-  --log-file /logs/minifab.jsonl
+  --log-file /logs/minifab.jsonl.gz
 ```
 
 #### CLI reference
@@ -176,7 +176,7 @@ Required arguments:
 Optional arguments:
 
 - `--warmup-time <hours>`: warmup period excluded from reported metrics.
-- `--log-file <path>`: JSONL dispatch-log output path.
+- `--log-file <path>`: Dispatch-log output path. Use `.jsonl.gz` for gzip compression or `.jsonl` for plain JSONL.
 - `--help`, `-h`: print CLI usage.
 
 **NOTE**: The `--seed` controls benchmark-internal stochastic model inputs, such as generated duration distributions. Dispatching remains outside this seed: for example, `--dispatch-rule random` still makes unseeded random dispatch decisions.

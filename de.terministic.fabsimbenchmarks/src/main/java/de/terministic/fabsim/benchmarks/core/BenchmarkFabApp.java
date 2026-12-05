@@ -78,18 +78,13 @@ public final class BenchmarkFabApp {
 			return 0;
 		}
 
-		final LocalLogWriter logWriter = config.logFile == null ? null : new LocalLogWriter(config.logFile);
-		try {
+		try (final LocalLogWriter logWriter = config.logFile == null ? null : new LocalLogWriter(config.logFile)) {
 			runFab(config, logWriter);
-			if (config.logFile != null) {
-				System.out.println("Dispatch log written to " + config.logFile + " (JSONL)");
-			}
-			return 0;
-		} finally {
-			if (logWriter != null) {
-				logWriter.close();
-			}
 		}
+		if (config.logFile != null) {
+			System.out.println("Dispatch log written to " + config.logFile);
+		}
+		return 0;
 	}
 
 	private void runFab(final CliConfig config, final LocalLogWriter logWriter) {

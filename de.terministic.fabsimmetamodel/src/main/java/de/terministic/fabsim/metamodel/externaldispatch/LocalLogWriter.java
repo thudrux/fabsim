@@ -2,11 +2,13 @@ package de.terministic.fabsim.metamodel.externaldispatch;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.List;
+import java.util.zip.GZIPOutputStream;
 
 import de.terministic.fabsim.metamodel.AbstractFlowItem;
 import de.terministic.fabsim.metamodel.externaldispatch.snapshots.CostSnapshot;
@@ -33,10 +35,26 @@ public final class LocalLogWriter implements AutoCloseable {
 			if (parent != null) {
 				Files.createDirectories(parent);
 			}
-			this.writer = Files.newBufferedWriter(logFile, StandardCharsets.UTF_8, StandardOpenOption.CREATE,
-					StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
+			this.writer = logFile.toString().endsWith(".gz")
+					? openGzipWriter(logFile)
+					: Files.newBufferedWriter(logFile, StandardCharsets.UTF_8);
 		} catch (final IOException ex) {
 			throw new IllegalStateException("Failed to open dispatch decision log at " + logFile, ex);
+		}
+	}
+
+	private static BufferedWriter openGzipWriter(final Path logFile) throws IOException {
+		final OutputStream fileStream = Files.newOutputStream(logFile);
+		try {
+			return new BufferedWriter(new OutputStreamWriter(new GZIPOutputStream(fileStream, 8192),
+					StandardCharsets.UTF_8));
+		} catch (final IOException ex) {
+			try {
+				fileStream.close();
+			} catch (final IOException closeFailure) {
+				ex.addSuppressed(closeFailure);
+			}
+			throw ex;
 		}
 	}
 
@@ -64,7 +82,6 @@ public final class LocalLogWriter implements AutoCloseable {
 		}
 		this.closed = true;
 		try {
-			this.writer.flush();
 			this.writer.close();
 		} catch (final IOException ex) {
 			throw new IllegalStateException("Failed to close dispatch decision log at " + this.logFile, ex);
