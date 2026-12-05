@@ -433,7 +433,7 @@ public class BasicToolStateMachine extends AbstractToolStateMachine {
 		if (newState != null) {
 			tool.setCurrentToolState(newState.getSemiE10State(tool));
 			this.currentStateMap.put(tool, newState);
-			if (this.queuedEvents.get(tool).isEmpty()) {
+			if (newState instanceof MaintenanceToolState || this.queuedEvents.get(tool).isEmpty()) {
 				newState.enterState(tool, event);
 			} else {
 				resolveStoredEvent(tool);

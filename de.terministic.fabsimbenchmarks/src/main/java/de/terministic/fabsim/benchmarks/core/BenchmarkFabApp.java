@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 
 import de.terministic.fabsim.benchmarks.implementations.MiniFab;
+import de.terministic.fabsim.benchmarks.implementations.SMT2020LVHM;
 import de.terministic.fabsim.metamodel.dispatchrules.AbstractDispatchRule;
 import de.terministic.fabsim.metamodel.dispatchrules.CR;
 import de.terministic.fabsim.metamodel.dispatchrules.EDD;
@@ -21,7 +22,8 @@ public final class BenchmarkFabApp {
 	private static final String DISPATCH_RULE_NAMES = "random|fifo|edd|srpt|cr";
 
 	private static final List<FabImplementation> FAB_IMPLEMENTATIONS = Arrays.asList(
-			new FabImplementation("minifab", MiniFab::new));
+			new FabImplementation("minifab", MiniFab::new),
+			new FabImplementation("smt2020lvhm", SMT2020LVHM::new));
 
 	private static final class CliConfig {
 		private String fabName;
