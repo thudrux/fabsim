@@ -226,11 +226,13 @@ All time values are in milliseconds unless stated otherwise.
 | `dispatch_decision` | object | Decision recorded by the selected dispatch rule. |
 | `dispatch_decision.chosen_flow_item` | object | Snapshot of the selected queued item. |
 | `dispatch_decision.chosen_flow_item.*` | mixed | Same fields as a queued item in `fab_state.tool_groups[].queued_items[]`. |
+| `dispatch_decision.candidate_flow_items` | array | Snapshots of the items presented to the dispatch rule for the requesting tool, including the selected item. |
+| `dispatch_decision.candidate_flow_items[]` | object | Same fields as a queued item, with expected setup time for the requesting tool. |
 
 Example line:
 
 ```json
-{"fab_state":{"simulation_time":86400000,"tool_groups":[{"name":"Toolgroup","waiting_for_dispatch":true,"tools":[{"id":1,"current_tool_state":"PR","in_process_item":{"remaining_cycle_time":90000,"processing_time_left":30000,"priority":0,"lateness":0}},{"id":2,"current_tool_state":"SB_NO_MATERIAL","in_process_item":null}],"queued_items":[{"remaining_processing_time":90000,"remaining_cycle_time":120000,"expected_processing_time":60000,"expected_setup_time":0,"time_since_arrival":30000,"priority":0,"lateness":0,"recipe":"recipe-a"}]}]},"cost_snapshot":{"total_projected_tardiness":0,"work_in_progress":25},"dispatch_decision":{"chosen_flow_item":{"remaining_processing_time":90000,"remaining_cycle_time":120000,"expected_processing_time":60000,"expected_setup_time":0,"time_since_arrival":30000,"priority":0,"lateness":0,"recipe":"recipe-a"}}}
+{"fab_state":{"simulation_time":86400000,"tool_groups":[{"name":"Toolgroup","waiting_for_dispatch":true,"tools":[{"id":1,"current_tool_state":"PR","in_process_item":{"remaining_cycle_time":90000,"processing_time_left":30000,"priority":0,"lateness":0}},{"id":2,"current_tool_state":"SB_NO_MATERIAL","in_process_item":null}],"queued_items":[{"remaining_processing_time":90000,"remaining_cycle_time":120000,"expected_processing_time":60000,"expected_setup_time":0,"time_since_arrival":30000,"priority":0,"lateness":0,"recipe":"recipe-a"}]}]},"cost_snapshot":{"total_projected_tardiness":0,"work_in_progress":25},"dispatch_decision":{"chosen_flow_item":{"remaining_processing_time":90000,"remaining_cycle_time":120000,"expected_processing_time":60000,"expected_setup_time":0,"time_since_arrival":30000,"priority":0,"lateness":0,"recipe":"recipe-a"},"candidate_flow_items":[{"remaining_processing_time":90000,"remaining_cycle_time":120000,"expected_processing_time":60000,"expected_setup_time":0,"time_since_arrival":30000,"priority":0,"lateness":0,"recipe":"recipe-a"}]}}
 ```
 
 ## Dispatch Request API

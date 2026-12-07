@@ -98,15 +98,19 @@ public final class LocalLogWriter implements AutoCloseable {
 		appendCostSnapshot(builder, CostSnapshot.capture(request.getFabState().getToolGroups()));
 		builder.append(',');
 		builder.append("\"dispatch_decision\":");
-		appendDispatchDecision(builder, chosenFlowItem);
+		appendDispatchDecision(builder, chosenFlowItem, request.getCandidates());
 		builder.append('}');
 		return builder.toString();
 	}
 
-	private void appendDispatchDecision(final StringBuilder builder, final FlowItemQueuedSnapshot chosenFlowItem) {
+	private void appendDispatchDecision(final StringBuilder builder, final FlowItemQueuedSnapshot chosenFlowItem,
+			final List<? extends FlowItemQueuedSnapshot> candidateFlowItems) {
 		builder.append('{');
 		builder.append("\"chosen_flow_item\":");
 		appendFlowItemQueued(builder, chosenFlowItem);
+		builder.append(',');
+		builder.append("\"candidate_flow_items\":");
+		appendQueuedItems(builder, candidateFlowItems);
 		builder.append('}');
 	}
 
@@ -163,7 +167,7 @@ public final class LocalLogWriter implements AutoCloseable {
 		builder.append(']');
 	}
 
-	private void appendQueuedItems(final StringBuilder builder, final List<FlowItemQueuedSnapshot> items) {
+	private void appendQueuedItems(final StringBuilder builder, final List<? extends FlowItemQueuedSnapshot> items) {
 		builder.append('[');
 		for (int i = 0; i < items.size(); i++) {
 			if (i > 0) {
