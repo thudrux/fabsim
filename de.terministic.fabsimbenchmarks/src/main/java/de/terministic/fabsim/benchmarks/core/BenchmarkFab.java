@@ -1,8 +1,10 @@
 package de.terministic.fabsim.benchmarks.core;
 
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import de.terministic.fabsim.benchmarks.core.specs.BreakdownSpec;
 import de.terministic.fabsim.benchmarks.core.specs.FabSpec;
@@ -21,6 +23,8 @@ import de.terministic.fabsim.metamodel.components.Sink;
 import de.terministic.fabsim.metamodel.components.equipment.AbstractHomogeneousResourceGroup.ProcessingType;
 import de.terministic.fabsim.metamodel.components.equipment.BatchDetails;
 import de.terministic.fabsim.metamodel.components.equipment.ToolGroup;
+import de.terministic.fabsim.metamodel.components.equipment.maintenance.SimTimeBasedMaintenance;
+import de.terministic.fabsim.metamodel.components.equipment.maintenance.WaferCountBasedMaintenance;
 import de.terministic.fabsim.metamodel.dispatchrules.AbstractDispatchRule;
 import de.terministic.fabsim.metamodel.dispatchrules.ExternalDispatchRule;
 import de.terministic.fabsim.metamodel.externaldispatch.DispatchProvider;
@@ -159,10 +163,42 @@ public abstract class BenchmarkFab {
 
 	private void createPredictiveMaintenance(final FabModel model, final ToolGroup toolGroup,
 			final ToolGroupSpec toolGroupSpec) {
-		final MaintenanceSpec maintenance = toolGroupSpec.getMaintenance();
-		model.getSimComponentFactory().createSimulationTimeBasedMaintenanceAndAddToToolGroup(
-				toolGroupSpec.getName() + "_PredictiveMaintenance", maintenance.getDurationDistribution(),
-				maintenance.getIntervalDistribution(), toolGroup);
+		final List<MaintenanceSpec> rules = toolGroupSpec.getMaintenanceRules();
+		final Set<String> names = new HashSet<>();
+		for (int index = 0; index < rules.size(); index++) {
+			final MaintenanceSpec rule = rules.get(index);
+			final String defaultName = toolGroupSpec.getName() + "_PredictiveMaintenance"
+					+ (index == 0 ? "" : "_" + (index + 1));
+			final String name = rule.getName() == null ? defaultName : rule.getName();
+			if (!names.add(name)) {
+				throw new IllegalArgumentException("Duplicate maintenance rule " + name + " for "
+						+ toolGroupSpec.getName());
+			}
+			createMaintenance(model, toolGroup, name, rule);
+		}
+	}
+
+	private void createMaintenance(final FabModel model, final ToolGroup toolGroup, final String name,
+			final MaintenanceSpec rule) {
+		final int toolCount = toolGroup.getToolCount();
+		final long horizon = rule.getFirstOccurrenceHorizon();
+		if (rule.isWaferCountBased()) {
+			final WaferCountBasedMaintenance maintenance = model.getSimComponentFactory()
+					.createWaferCountBasedMaintenanceAndAddToToolGroup(name, rule.getDurationDistribution(),
+							rule.getWaferInterval(), toolGroup);
+			for (int i = 0; horizon > 0L && i < toolCount; i++) {
+				final int first = (int) Math.round(horizon * ((i + 1.0) / toolCount));
+				maintenance.setFirstWaferThreshold(toolGroup.getToolByIndex(i), Math.max(1, first));
+			}
+		} else {
+			final SimTimeBasedMaintenance maintenance = model.getSimComponentFactory()
+					.createSimulationTimeBasedMaintenanceAndAddToToolGroup(name, rule.getDurationDistribution(),
+							rule.getIntervalDistribution(), toolGroup);
+			for (int i = 0; horizon > 0L && i < toolCount; i++) {
+				final long first = Math.round(horizon * ((i + 1.0) / toolCount));
+				maintenance.setFirstOccuranceForTool(toolGroup.getToolByIndex(i), first);
+			}
+		}
 	}
 
 	private void createBreakdown(final FabModel model, final ToolGroup toolGroup,
